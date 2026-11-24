@@ -166,6 +166,29 @@ The removed temporary toolchain is kept as a hardlink backup in
 `lfs-build/work/tools-backup`.  The target rootfs is 2.4 GB and no
 longer contains `/tools`.
 
+## Final system
+
+`phase5-enter-chroot.sh` builds the Chapter 8 packages from the writable
+source staging area into the chroot; `phase5-inner.sh` runs one
+`phase5/cmds/<package>.sh` per entry in `phase5/packages.txt` (80
+packages).  The final system includes GCC 16.2.0, Glibc 2.44, Systemd
+261.2, Python 3.14.7 and the full LFS base user space.
+
+Practical adjustments made while building:
+
+- The temporary Python was built before zlib; the inner script builds
+  its `zlib` extension so Meson can import `gzip`.
+- Source archives are extracted with `--no-same-owner`; the `less`
+  tarball contains an unmapped uid (197609) that a rootless user
+  namespace cannot restore.
+- GCC is built with `-j2` and an unlimited stack; `-j12` produced
+  `cc1plus` internal compiler errors on this host.
+- Util-linux' test suite is skipped because it needs separately built
+  test programs.
+
+The resulting rootfs is 4.7 GB; `/tools` is absent.  The final target
+is selected in Chapter 9 (`systemctl set-default`).
+
 ## Build phases
 
 | Phase | Content | Status |
@@ -175,8 +198,8 @@ longer contains `/tools`.
 | 2 | Chapter 5 cross toolchain | done |
 | 3 | Chapter 6 cross temporary tools | done |
 | 4 | Chapter 7 chroot temporary tools | done |
-| 5 | Chapter 8 final system (systemd) | next |
-| 6 | Chapter 9 system configuration | pending |
+| 5 | Chapter 8 final system (systemd) | done |
+| 6 | Chapter 9 system configuration | next |
 | 7 | GNU kernel, ext4 image, QEMU test | pending |
 
 ## Git rules
