@@ -138,6 +138,34 @@ Gawk, Grep, Gzip, Make, Patch, Sed, Tar, Xz, binutils pass 2 and GCC
 pass 2.  The target GCC 16.2.0 was verified in a chroot: it compiled and
 ran a C program against the target glibc.
 
+## Chroot and temporary tools
+
+`phase4-enter-chroot.sh` sets ownership, mounts `/dev`, `/dev/pts`,
+`/proc`, `/sys`, `/run` and `/dev/shm`, binds the sources and a build
+directory into the target, then runs `phase4-inner.sh` inside the
+chroot.  The inner script creates the directory skeleton, `/etc/passwd`,
+`/etc/group`, `/etc/hosts`, `/etc/mtab` and the log files, builds
+Gettext 1.0, Bison 3.8.2, Perl 5.44.0, Python 3.14.7, Texinfo 7.3 and
+Util-linux 2.42.2, then removes `/tools` and stale documentation.
+
+Because this runs in a rootless user namespace, a directory bind of
+`/dev` exposes device nodes as regular files.  The script instead binds
+`/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom` and
+`/dev/tty` individually over regular placeholder files; `/dev/null` then
+reports as a character device and Gettext configures correctly.
+
+```sh
+podman run --rm --privileged --security-opt label=disable \
+    -v "$PWD/lfs-build:/work:Z" \
+    -v "$PWD/tools/tealinux/lfs:/opt/tealinux/lfs:ro,Z" \
+    tealinux-lfs-builder:13.1 \
+    /bin/bash -lc '. /opt/tealinux/lfs/env.sh; /opt/tealinux/lfs/phase4-enter-chroot.sh'
+```
+
+The removed temporary toolchain is kept as a hardlink backup in
+`lfs-build/work/tools-backup`.  The target rootfs is 2.4 GB and no
+longer contains `/tools`.
+
 ## Build phases
 
 | Phase | Content | Status |
@@ -146,8 +174,8 @@ ran a C program against the target glibc.
 | 1 | LFS sources and checksums (94/94 MD5) | done |
 | 2 | Chapter 5 cross toolchain | done |
 | 3 | Chapter 6 cross temporary tools | done |
-| 4 | Chapter 7 chroot temporary tools | next |
-| 5 | Chapter 8 final system (systemd) | pending |
+| 4 | Chapter 7 chroot temporary tools | done |
+| 5 | Chapter 8 final system (systemd) | next |
 | 6 | Chapter 9 system configuration | pending |
 | 7 | GNU kernel, ext4 image, QEMU test | pending |
 
