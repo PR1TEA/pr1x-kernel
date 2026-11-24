@@ -28,5 +28,6 @@ export LFS_WORK="${LFS_WORK:-$LFS_BUILD/work}"
 export LFS_LOGS="${LFS_LOGS:-$LFS_BUILD/logs}"
 
 export LC_ALL=POSIX
+export CONFIG_SITE="${CONFIG_SITE:-$LFS/usr/share/config.site}"
 export MAKEFLAGS="${MAKEFLAGS:--j$(nproc)}"
 export PATH="$LFS/tools/bin:$PATH"

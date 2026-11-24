@@ -106,6 +106,38 @@ binutils 2.47, GCC 16.2.0, Linux 7.1.8 headers, glibc 2.44 and
 libstdc++ (`6.0.36`).  The script also runs the glibc sanity checks and
 verifies that target C and C++ programs link.
 
+## Toolchain check
+
+`check-toolchain.sh` verifies the Chapter 5 toolchain without building
+anything: entry points, triplet, sysroot, C/C++/static compilation,
+ELF architecture, loader and libc, headers, and that no host library is
+used.  It currently passes all 50 checks.
+
+```sh
+podman run --rm --security-opt label=disable \
+    -v "$PWD/lfs-build:/work:Z" \
+    -v "$PWD/tools/tealinux/lfs:/opt/tealinux/lfs:ro,Z" \
+    tealinux-lfs-builder:13.1 \
+    /bin/bash -lc '. /opt/tealinux/lfs/env.sh; /opt/tealinux/lfs/check-toolchain.sh'
+```
+
+## Temporary tools
+
+Chapter 6 cross-builds the temporary tools into `lfs-build/rootfs/usr`:
+
+```sh
+podman run --rm --security-opt label=disable \
+    -v "$PWD/lfs-build:/work:Z" \
+    -v "$PWD/tools/tealinux/lfs:/opt/tealinux/lfs:ro,Z" \
+    tealinux-lfs-builder:13.1 \
+    /bin/bash -lc '. /opt/tealinux/lfs/env.sh; /opt/tealinux/lfs/phase3-temp-tools.sh'
+```
+
+It builds M4, Ncurses, Bash, Coreutils, Diffutils, File, Findutils,
+Gawk, Grep, Gzip, Make, Patch, Sed, Tar, Xz, binutils pass 2 and GCC
+pass 2.  The target GCC 16.2.0 was verified in a chroot: it compiled and
+ran a C program against the target glibc.
+
 ## Build phases
 
 | Phase | Content | Status |
@@ -113,8 +145,8 @@ verifies that target C and C++ programs link.
 | 0 | Directory skeleton, builder image, env | done |
 | 1 | LFS sources and checksums (94/94 MD5) | done |
 | 2 | Chapter 5 cross toolchain | done |
-| 3 | Chapter 6 cross temporary tools | next |
-| 4 | Chapter 7 chroot temporary tools | pending |
+| 3 | Chapter 6 cross temporary tools | done |
+| 4 | Chapter 7 chroot temporary tools | next |
 | 5 | Chapter 8 final system (systemd) | pending |
 | 6 | Chapter 9 system configuration | pending |
 | 7 | GNU kernel, ext4 image, QEMU test | pending |
