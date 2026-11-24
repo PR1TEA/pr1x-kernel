@@ -189,6 +189,23 @@ Practical adjustments made while building:
 The resulting rootfs is 4.7 GB; `/tools` is absent.  The final target
 is selected in Chapter 9 (`systemctl set-default`).
 
+## System configuration
+
+`phase6-enter-chroot.sh` mounts the virtual filesystems and runs
+`phase6-configure.sh`, which writes:
+
+- `/etc/fstab` (`/dev/vda` on `/`)
+- `/etc/hostname`, `/etc/hosts`
+- DHCP network configuration for `en*`/`eth*` via systemd-networkd
+- `/etc/locale.conf`, `/etc/profile`, `/etc/vconsole.conf`, timezone
+- `/etc/inputrc`, `/etc/shells`, `/etc/securetty`
+- root password (`tealinux`)
+- multi-user default target, networkd and serial getty enabled,
+  resolved/timesyncd disabled, `tmp.mount` masked
+
+QEMU user-mode networking uses `10.0.2.3` as DNS; the address is
+available through DHCP.
+
 ## Build phases
 
 | Phase | Content | Status |
@@ -199,8 +216,8 @@ is selected in Chapter 9 (`systemctl set-default`).
 | 3 | Chapter 6 cross temporary tools | done |
 | 4 | Chapter 7 chroot temporary tools | done |
 | 5 | Chapter 8 final system (systemd) | done |
-| 6 | Chapter 9 system configuration | next |
-| 7 | GNU kernel, ext4 image, QEMU test | pending |
+| 6 | Chapter 9 system configuration | done |
+| 7 | GNU kernel, ext4 image, QEMU test | next |
 
 ## Git rules
 
