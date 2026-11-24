@@ -206,6 +206,22 @@ is selected in Chapter 9 (`systemctl set-default`).
 QEMU user-mode networking uses `10.0.2.3` as DNS; the address is
 available through DHCP.
 
+## GNU kernel and boot
+
+- `phase7-kernel.sh` builds `tealinux_gnu_defconfig`: systemd/cgroup/
+  namespace/security options, virtio-blk/net, ext4, 9p and serial
+  console, with modules disabled.  The result is a 16 MB `bzImage`.
+- `phase7-image.sh` creates an 8 GiB ext4 image inside the builder
+  container with `mkfs.ext4 -d`, preserving UIDs and setuid bits.
+- `phase7-boot.sh` starts QEMU/KVM with the image, user-mode networking
+  and a 9p share.
+
+Tested result: systemd reaches `multi-user.target` with no failed units,
+serial login works as `root` / `tealinux`, DHCP gives `ens3` an address
+of `10.0.2.15/24`, the QEMU gateway answers ping, and the 9p share
+mounts.  The old BusyBox initramfs and minimal kernel still boot as the
+rescue environment.
+
 ## Build phases
 
 | Phase | Content | Status |
@@ -217,7 +233,7 @@ available through DHCP.
 | 4 | Chapter 7 chroot temporary tools | done |
 | 5 | Chapter 8 final system (systemd) | done |
 | 6 | Chapter 9 system configuration | done |
-| 7 | GNU kernel, ext4 image, QEMU test | next |
+| 7 | GNU kernel, ext4 image, QEMU test | done |
 
 ## Git rules
 
