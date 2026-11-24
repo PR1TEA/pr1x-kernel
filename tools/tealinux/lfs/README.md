@@ -89,14 +89,31 @@ The lists live in `lfs-build/sources/` and the logs in
 advisories that mention base packages are recorded in
 `phase1-advisories.txt`; the build currently follows the book versions.
 
+## Cross-toolchain
+
+Chapter 5 is built inside the same container:
+
+```sh
+podman run --rm --privileged --security-opt label=disable \
+    -v "$PWD/lfs-build:/work:Z" \
+    -v "$PWD/tools/tealinux/lfs:/opt/tealinux/lfs:ro,Z" \
+    tealinux-lfs-builder:13.1 \
+    /bin/bash -lc '. /opt/tealinux/lfs/env.sh; /opt/tealinux/lfs/phase2-cross-toolchain.sh'
+```
+
+It installs the temporary toolchain into `lfs-build/rootfs/tools`:
+binutils 2.47, GCC 16.2.0, Linux 7.1.8 headers, glibc 2.44 and
+libstdc++ (`6.0.36`).  The script also runs the glibc sanity checks and
+verifies that target C and C++ programs link.
+
 ## Build phases
 
 | Phase | Content | Status |
 | --- | --- | --- |
 | 0 | Directory skeleton, builder image, env | done |
 | 1 | LFS sources and checksums (94/94 MD5) | done |
-| 2 | Chapter 5 cross toolchain | pending |
-| 3 | Chapter 6 cross temporary tools | pending |
+| 2 | Chapter 5 cross toolchain | done |
+| 3 | Chapter 6 cross temporary tools | next |
 | 4 | Chapter 7 chroot temporary tools | pending |
 | 5 | Chapter 8 final system (systemd) | pending |
 | 6 | Chapter 9 system configuration | pending |
