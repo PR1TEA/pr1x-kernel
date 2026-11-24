@@ -196,3 +196,6 @@ sphinx_*/
 
 # bc language scripts (not LLVM bitcode)
 !kernel/time/timeconst.bc
+
+# TeaLinux LFS build tree (contains sources, rootfs, logs)
+/lfs-build/

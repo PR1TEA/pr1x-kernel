@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# Build environment for LFS 13.1-systemd.
+#
+# Fedora 43 ships GCC 15.x (15.3.1 in this image).  LFS 13.1 was tested with GCC 16.2.0 and the
+# book explicitly warns that GCC newer than 16.2.0 is untested, so this
+# image deliberately stays below that line instead of using the Fedora 45
+# host compiler (GCC 16.2.1).
+FROM registry.fedoraproject.org/fedora:43
+
+RUN dnf -y install \
+        bash \
+        binutils \
+        bison \
+        bzip2 \
+        coreutils \
+        curl \
+        dejagnu \
+        diffutils \
+        e2fsprogs \
+        expect \
+        findutils \
+        flex \
+        gawk \
+        gcc \
+        gcc-c++ \
+        gettext \
+        git \
+        grep \
+        gzip \
+        m4 \
+        make \
+        patch \
+        perl \
+        python3 \
+        sed \
+        tar \
+        tcl \
+        texinfo \
+        wget \
+        which \
+        xz \
+    && dnf clean all \
+    && ln -sf bison /usr/bin/yacc
+
+# The project's lfs-build/ directory is bind-mounted here.
+WORKDIR /work
+
+CMD ["/bin/bash"]

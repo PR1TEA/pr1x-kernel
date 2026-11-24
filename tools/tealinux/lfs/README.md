@@ -1,0 +1,88 @@
+# TeaLinux LFS 13.1-systemd build
+
+This directory holds the reproducible build environment and the tracked
+scripts for the TeaLinux GNU user space.  All build data lives in the
+git-ignored `lfs-build/` directory at the top of the repository; nothing
+is written to `My-Projects/` itself.
+
+## Decisions
+
+| Item | Value |
+| --- | --- |
+| Book | LFS 13.1-systemd |
+| Architecture | x86_64 |
+| Target triplet | `x86_64-tealinux-linux-gnu` |
+| Cross toolchain prefix | `$LFS/tools` (temporary) |
+| Final prefix | `/usr` (merged-/usr) |
+| Kernel headers | LFS 13.1 `linux-7.1.8` |
+| Runtime kernel | TeaLinux 7.4.0-rc3 (`tealinux_gnu_defconfig`) |
+| Init | systemd 261.2 |
+| Rescue | existing BusyBox initramfs + minimal kernel |
+
+The existing `tealinux_defconfig` and BusyBox initramfs remain untouched
+and are still used as the early-boot and rescue environment.
+
+## Layout
+
+```text
+lfs-build/
+├── sources/     # LFS tarballs and patches
+├── rootfs/      # $LFS, the root filesystem being built
+│   └── tools/   # cross toolchain (chapters 5 and 6)
+├── work/        # per-package build directories
+├── logs/        # per-package build logs
+└── kernel/      # O= build directory for the GNU kernel
+```
+
+`tealinux/lfs-build/` is ignored by git; only this directory
+(`tools/tealinux/lfs/`) is tracked.
+
+## Builder container
+
+The host has GCC 16.2.1, while LFS 13.1 was tested with GCC 16.2.0 and
+warns about newer compilers.  The build therefore runs in a Fedora 43
+container (GCC 15.3.1) with full root inside its user namespace, so no host
+root or `sudo` password is needed.
+
+```sh
+podman build -t tealinux-lfs-builder:13.1 \
+    -f tools/tealinux/lfs/Containerfile tools/tealinux/lfs
+
+podman run --rm -it --privileged --security-opt label=disable \
+    -v "$PWD/lfs-build:/work:Z" \
+    -v "$PWD/tools/tealinux/lfs:/opt/tealinux/lfs:ro,Z" \
+    tealinux-lfs-builder:13.1
+```
+
+Inside the container, load the environment (it detects `/work/rootfs`
+and uses `/work` as the build root):
+
+```sh
+. /opt/tealinux/lfs/env.sh
+```
+
+On the host, source the same file from the repository root instead:
+
+```sh
+. tools/tealinux/lfs/env.sh
+```
+
+## Build phases
+
+| Phase | Content | Status |
+| --- | --- | --- |
+| 0 | Directory skeleton, builder image, env | current |
+| 1 | LFS sources and checksums | pending |
+| 2 | Chapter 5 cross toolchain | pending |
+| 3 | Chapter 6 cross temporary tools | pending |
+| 4 | Chapter 7 chroot temporary tools | pending |
+| 5 | Chapter 8 final system (systemd) | pending |
+| 6 | Chapter 9 system configuration | pending |
+| 7 | GNU kernel, ext4 image, QEMU test | pending |
+
+## Git rules
+
+* Work only on `dev/kernel-build`.
+* Never commit or merge into `master`.
+* No merge commits unless explicitly requested.
+* No `Signed-off-by` tags from automated work.
