@@ -67,12 +67,34 @@ On the host, source the same file from the repository root instead:
 . tools/tealinux/lfs/env.sh
 ```
 
+## Sources
+
+The LFS 13.1-systemd source set contains 94 files (about 628 MB).
+Download and verify it with:
+
+```sh
+. tools/tealinux/lfs/env.sh
+tools/tealinux/lfs/fetch-sources.sh
+```
+
+To re-check an existing download without touching the network:
+
+```sh
+tools/tealinux/lfs/fetch-sources.sh --verify-only
+```
+
+The lists live in `lfs-build/sources/` and the logs in
+`lfs-build/logs/` (`download.log`, `md5sum.log`, `sha256sums.txt`,
+`phase1-packages.txt`, `phase1-advisories.txt`).  The post-release LFS
+advisories that mention base packages are recorded in
+`phase1-advisories.txt`; the build currently follows the book versions.
+
 ## Build phases
 
 | Phase | Content | Status |
 | --- | --- | --- |
-| 0 | Directory skeleton, builder image, env | current |
-| 1 | LFS sources and checksums | pending |
+| 0 | Directory skeleton, builder image, env | done |
+| 1 | LFS sources and checksums (94/94 MD5) | done |
 | 2 | Chapter 5 cross toolchain | pending |
 | 3 | Chapter 6 cross temporary tools | pending |
 | 4 | Chapter 7 chroot temporary tools | pending |
